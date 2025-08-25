@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Age Calculator • Faizan</title>
+  <!-- CSS Link -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <div class="head">
+      <div class="brand">
+        <div class="logo">A</div>
+        <div>
+          <h1>Age Calculator</h1>
+          <div class="muted">Exact years • months • days • next birthday</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="row">
+          <div style="flex:1 1 220px">
+            <label for="dob">Date of Birth</label>
+            <input id="dob" type="date" max="" />
+          </div>
+        </div>
+        <div class="muted" style="margin-top:8px">Time Zone: Asia/Kolkata (India)</div>
+
+        <div class="row" style="margin-top:12px">
+          <button id="calc">Calculate</button>
+          <button id="reset" class="secondary">Reset</button>
+          <button id="copy" class="secondary">Copy Result</button>
+        </div>
+        <div id="error" class="err" hidden></div>
+
+        <div class="section-title">Your Age</div>
+        <div class="results" id="ageResults">
+          <div class="stat"><div class="k">Years</div><div class="v" id="years">—</div></div>
+          <div class="stat"><div class="k">Months</div><div class="v" id="months">—</div></div>
+          <div class="stat"><div class="k">Days</div><div class="v" id="days">—</div></div>
+          <div class="stat"><div class="k">Total Days</div><div class="v" id="totalDays">—</div></div>
+        </div>
+
+        <div class="section-title">Next Birthday</div>
+        <div class="list">
+          <div class="item"><span>Next birthday on</span><span class="pill" id="nextDate">—</span></div>
+          <div class="item"><span>Turns</span><span class="pill" id="turns">—</span></div>
+          <div class="item"><span>Days left</span><span class="pill" id="daysLeft">—</span></div>
+          <div class="item"><span>Weekday</span><span class="pill" id="weekday">—</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:6px 0 10px">How it works</h3>
+        <ol class="muted" style="line-height:1.6">
+          <li>Select your <strong>Date of Birth</strong>.</li>
+          <li>Click <strong>Calculate</strong> to see precise years–months–days.</li>
+          <li>See your <strong>next birthday</strong> date, weekday and days remaining.</li>
+          <li>Copy results to share or save.</li>
+        </ol>
+        <div class="muted" style="margin-top:10px">
+          <strong>Note:</strong> Leap-year birthdays are handled smartly — if you were born on Feb 29, non-leap years use Feb 28 for the next birthday.
+        </div>
+        <div class="muted" style="margin-top:10px">
+          Built with vanilla HTML/CSS/JS. No libraries.
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      © <span id="yr"></span> Age Calculator • Made by Faizan Siddiqui
+    </footer>
+  </div>
+
+  <!-- JS Link -->
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Age Calculator • Faizan</title>
+  <style>
+    :root{
+      --bg:#0f1226;--card:#171a33;--muted:#9aa3b2;--text:#e8ecf1;--accent:#6c9cff;--accent-2:#9b8cff;
+      --ring: 0 10px 30px rgba(108,156,255,.25);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: radial-gradient(1200px 800px at 10% 0%, rgba(108,156,255,.08), transparent),
+                  radial-gradient(800px 1000px at 90% 20%, rgba(155,140,255,.1), transparent),
+                  var(--bg);
+      color:var(--text);
+      display:grid; place-items:center; padding:24px;
+    }
+    .app{width:min(860px, 100%);}
+    .head{display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:16px}
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{width:40px; height:40px; display:grid; place-items:center; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:white; font-weight:700; border-radius:12px; box-shadow: var(--ring)}
+    h1{font-size:clamp(22px, 2.5vw, 28px); margin:0}
+    .muted{color:var(--muted); font-size:14px}
+
+    .card{background:rgba(23,26,51,.75); backdrop-filter: blur(8px); border:1px solid rgba(255,255,255,.06); box-shadow: var(--ring);
+      border-radius:16px; padding:18px}
+
+    .grid{display:grid; gap:16px}
+    @media (min-width: 880px){
+      .grid{grid-template-columns: 1.2fr .8fr}
+    }
+
+    .row{display:flex; gap:12px; flex-wrap:wrap}
+    label{font-size:14px; color:var(--muted)}
+    input[type="date"], button{
+      background:#10132a; color:var(--text); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:12px 14px;
+      outline:none; transition:.2s; font-size:15px
+    }
+    input[type="date"]:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(108,156,255,.15)}
+    button{cursor:pointer; background:linear-gradient(135deg,var(--accent),var(--accent-2)); border:none; font-weight:600}
+    button.secondary{background:#10132a; border:1px solid rgba(255,255,255,.08)}
+
+    .results{display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:12px}
+    @media (min-width:560px){.results{grid-template-columns: repeat(4, minmax(0,1fr))}}
+    .stat{background:#10132a; border:1px solid rgba(255,255,255,.06); border-radius:14px; padding:14px}
+    .stat .k{font-size:13px; color:var(--muted)}
+    .stat .v{font-size:clamp(18px, 2.2vw, 22px); font-weight:700; margin-top:6px}
+
+    .section-title{font-weight:700; font-size:16px; margin:8px 0 6px}
+    .list{display:grid; gap:10px}
+    .item{display:flex; align-items:center; justify-content:space-between; background:#10132a; border:1px solid rgba(255,255,255,.06); border-radius:12px; padding:12px}
+    .pill{font-size:12px; color:var(--muted); background:#0c0f22; border:1px dashed rgba(255,255,255,.08); padding:6px 10px; border-radius:999px}
+    .err{color:#ff7b7b; font-size:14px; margin-top:8px}
+
+    footer{margin-top:18px; color:var(--muted); font-size:12px; text-align:center}
+    a{color:var(--accent)}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="head">
+      <div class="brand">
+        <div class="logo">A</div>
+        <div>
+          <h1>Age Calculator</h1>
+          <div class="muted">Exact years • months • days • next birthday</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="row">
+          <div style="flex:1 1 220px">
+            <label for="dob">Date of Birth</label>
+            <input id="dob" type="date" max="" />
+          </div>
+        </div>
+        <div class="muted" style="margin-top:8px">Time Zone: Asia/Kolkata (India)</div>
+
+        <div class="row" style="margin-top:12px">
+          <button id="calc">Calculate</button>
+          <button id="reset" class="secondary">Reset</button>
+          <button id="copy" class="secondary">Copy Result</button>
+        </div>
+        <div id="error" class="err" hidden></div>
+
+        <div class="section-title">Your Age</div>
+        <div class="results" id="ageResults">
+          <div class="stat"><div class="k">Years</div><div class="v" id="years">—</div></div>
+          <div class="stat"><div class="k">Months</div><div class="v" id="months">—</div></div>
+          <div class="stat"><div class="k">Days</div><div class="v" id="days">—</div></div>
+          <div class="stat"><div class="k">Total Days</div><div class="v" id="totalDays">—</div></div>
+        </div>
+
+        <div class="section-title">Next Birthday</div>
+        <div class="list">
+          <div class="item"><span>Next birthday on</span><span class="pill" id="nextDate">—</span></div>
+          <div class="item"><span>Turns</span><span class="pill" id="turns">—</span></div>
+          <div class="item"><span>Days left</span><span class="pill" id="daysLeft">—</span></div>
+          <div class="item"><span>Weekday</span><span class="pill" id="weekday">—</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:6px 0 10px">How it works</h3>
+        <ol class="muted" style="line-height:1.6">
+          <li>Select your <strong>Date of Birth</strong>.</li>
+          <li>Click <strong>Calculate</strong> to see precise years–months–days.</li>
+          <li>See your <strong>next birthday</strong> date, weekday and days remaining.</li>
+          <li>Copy results to share or save.</li>
+        </ol>
+        <div class="muted" style="margin-top:10px">
+          <strong>Note:</strong> Leap-year birthdays are handled smartly — if you were born on Feb 29, non-leap years use Feb 28 for the next birthday.
+        </div>
+        <div class="muted" style="margin-top:10px">
+          Built with vanilla HTML/CSS/JS. No libraries.
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      © <span id="yr"></span> Age Calculator • Made by Faizan Siddiqui
+    </footer>
+  </div>
+
+  <script>
+    // Utility: Formatters
+    const fmt = new Intl.NumberFormat();
+    const fmtDate = (d) => new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeZone: "Asia/Kolkata" }).format(d);
+    const weekday = (d) => new Intl.DateTimeFormat(undefined, { weekday: 'long', timeZone: "Asia/Kolkata" }).format(d);
+
+    // Max date = today
+    const dobInput = document.getElementById('dob');
+    const todayLocal = new Date();
+    dobInput.max = new Date(todayLocal.getTime() - todayLocal.getTimezoneOffset()*60000).toISOString().split('T')[0];
+
+    function makeValidDate(year, month, day){
+      const d = new Date(year, month, day);
+      if (d.getMonth() !== month){
+        return new Date(year, month + 1, 0);
+      }
+      return d;
+    }
+
+    function startOfDay(d){ const x = new Date(d); x.setHours(0,0,0,0); return x; }
+
+    function diffYMD(from, to){
+      let y = to.getFullYear() - from.getFullYear();
+      let m = to.getMonth() - from.getMonth();
+      let d = to.getDate() - from.getDate();
+      if (d < 0){
+        m -= 1;
+        const prevMonth = new Date(to.getFullYear(), to.getMonth(), 0);
+        d += prevMonth.getDate();
+      }
+      if (m < 0){ y -= 1; m += 12; }
+      return {y,m,d};
+    }
+
+    function calc(){
+      const val = dobInput.value;
+      const errEl = document.getElementById('error');
+      errEl.hidden = true; errEl.textContent = '';
+
+      if (!val){ errEl.textContent = 'Please select your date of birth.'; errEl.hidden = false; return; }
+      const dob = new Date(val + 'T00:00:00');
+      const now = new Date();
+      const today = startOfDay(now);
+
+      if (dob > today){ errEl.textContent = 'Date of birth cannot be in the future.'; errEl.hidden = false; return; }
+
+      // Age exact Y-M-D
+      const {y, m, d} = diffYMD(dob, today);
+      document.getElementById('years').textContent = fmt.format(y);
+      document.getElementById('months').textContent = fmt.format(m);
+      document.getElementById('days').textContent = fmt.format(d);
+
+      // Total days
+      const totalMs = today - dob;
+      const totalDays = Math.floor(totalMs / 86400000);
+      document.getElementById('totalDays').textContent = fmt.format(totalDays);
+
+      // Next birthday
+      const thisYear = today.getFullYear();
+      let nextBday = makeValidDate(thisYear, dob.getMonth(), dob.getDate());
+      if (nextBday < today) nextBday = makeValidDate(thisYear + 1, dob.getMonth(), dob.getDate());
+      const daysLeft = Math.ceil((startOfDay(nextBday) - today) / 86400000);
+
+      document.getElementById('nextDate').textContent = fmtDate(nextBday);
+      document.getElementById('weekday').textContent = weekday(nextBday);
+      document.getElementById('daysLeft').textContent = fmt.format(daysLeft);
+      document.getElementById('turns').textContent = fmt.format(y + 1);
+    }
+
+    document.getElementById('calc').addEventListener('click', calc);
+    document.getElementById('reset').addEventListener('click', ()=>{
+      dobInput.value = '';
+      ['years','months','days','totalDays','nextDate','weekday','daysLeft','turns'].forEach(id=>{
+        document.getElementById(id).textContent = '—';
+      });
+      const errEl = document.getElementById('error'); errEl.hidden = true; errEl.textContent = '';
+    });
+    document.getElementById('copy').addEventListener('click', async ()=>{
+      const txt = `Age: ${document.getElementById('years').textContent} years, ${document.getElementById('months').textContent} months, ${document.getElementById('days').textContent} days\nTotal days: ${document.getElementById('totalDays').textContent}\nNext birthday: ${document.getElementById('nextDate').textContent} (${document.getElementById('weekday').textContent}), in ${document.getElementById('daysLeft').textContent} days, turning ${document.getElementById('turns').textContent}`;
+      try{ await navigator.clipboard.writeText(txt); alert('Copied to clipboard!'); }catch(e){ alert('Copy failed.'); }
+    });
+
+    // footer year
+    document.getElementById('yr').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
